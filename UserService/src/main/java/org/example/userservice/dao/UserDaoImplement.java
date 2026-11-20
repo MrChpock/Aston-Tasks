@@ -4,6 +4,7 @@ import org.example.userservice.entity.User;
 import org.example.userservice.utils.HibernateSessionFactoryUtil;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
@@ -14,13 +15,22 @@ import java.util.List;
 public class UserDaoImplement implements UserDao {
 
     private static final Logger log = LoggerFactory.getLogger(UserDaoImplement.class);
+    private final SessionFactory sessionFactory;
+
+    public UserDaoImplement() {
+        this(HibernateSessionFactoryUtil.getSessionFactory());
+    }
+
+    public UserDaoImplement(SessionFactory sessionFactory) {
+        this.sessionFactory = sessionFactory;
+    }
 
     @Override
     public void create(User user) {
         Session session = null;
         Transaction transaction = null;
         try {
-            session = HibernateSessionFactoryUtil.getSessionFactory().openSession();
+            session = sessionFactory.openSession();
             transaction = session.beginTransaction();
             session.persist(user);
             transaction.commit();
@@ -43,7 +53,7 @@ public class UserDaoImplement implements UserDao {
         Session session = null;
         Transaction transaction = null;
         try {
-            session = HibernateSessionFactoryUtil.getSessionFactory().openSession();
+            session = sessionFactory.openSession();
             transaction = session.beginTransaction();
             User user = session.find(User.class, id);
             transaction.commit();
@@ -62,7 +72,7 @@ public class UserDaoImplement implements UserDao {
         Session session = null;
         Transaction transaction = null;
         try {
-            session = HibernateSessionFactoryUtil.getSessionFactory().openSession();
+            session = sessionFactory.openSession();
             transaction = session.beginTransaction();
             List<User> users = session.createQuery("from User", User.class).list();
             transaction.commit();
@@ -81,7 +91,7 @@ public class UserDaoImplement implements UserDao {
         Session session = null;
         Transaction transaction = null;
         try {
-            session = HibernateSessionFactoryUtil.getSessionFactory().openSession();
+            session = sessionFactory.openSession();
             transaction = session.beginTransaction();
             session.merge(user);
             transaction.commit();
@@ -104,7 +114,7 @@ public class UserDaoImplement implements UserDao {
         Session session = null;
         Transaction transaction = null;
         try {
-            session = HibernateSessionFactoryUtil.getSessionFactory().openSession();
+            session = sessionFactory.openSession();
             transaction = session.beginTransaction();
             User user = session.find(User.class, id);
             if (user == null) {
